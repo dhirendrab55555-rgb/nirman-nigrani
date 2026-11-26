@@ -1,0 +1,45 @@
+{
+  "district": "Kota",
+  "run_at": "2026-11-26T14:27:48+00:00",
+  "works_total_parsed": 0,
+  "works_in_district": 0,
+  "works_with_source_url": 0,
+  "works_place_matched": 0,
+  "works_awarded": 0,
+  "contractors": 0,
+  "debarred_rows": 0,
+  "flags": 0,
+  "blocked": [
+    {
+      "source": "eproc",
+      "url": "https://eproc.rajasthan.gov.in/nicgep/app?page=FrontEndTendersByOrganisation&service=page",
+      "reason": "robots_disallow_or_unreachable"
+    },
+    {
+      "source": "shpp",
+      "url": "https://shpp.rajasthan.gov.in/",
+      "reason": "robots_disallow_or_unreachable"
+    },
+    {
+      "source": "sppp_debarred",
+      "url": "https://sppp.rajasthan.gov.in/debarment_list_public.php",
+      "reason": "robots_disallow_or_unreachable"
+    },
+    {
+      "source": "sppp_work_orders",
+      "url": "https://sppp.rajasthan.gov.in/workordersearch.php",
+      "reason": "robots_disallow_or_unreachable"
+    },
+    {
+      "source": "sppp_comparison",
+      "url": "https://sppp.rajasthan.gov.in/comparisonchartsearch.php",
+      "reason": "robots_disallow_or_unreachable"
+    },
+    {
+      "source": "jansoochna",
+      "url": "https://jansoochna.rajasthan.gov.in/",
+      "reason": "robots_disallow_or_unreachable"
+    }
+  ],
+  "place_list_loaded": 0
+}

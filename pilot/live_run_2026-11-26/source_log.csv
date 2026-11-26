@@ -1,0 +1,11 @@
+id,url,fetched_at,http_status,records_found,notes
+1,https://eproc.rajasthan.gov.in/robots.txt,2026-11-26T14:27:17+00:00,,0,robots.txt unreachable -> treated as disallow (SSLError)
+2,https://eproc.rajasthan.gov.in/nicgep/app?page=FrontEndTendersByOrganisation&service=page,2026-11-26T14:27:17+00:00,,0,skipped: disallowed by robots.txt (or robots unreachable)
+3,https://shpp.rajasthan.gov.in/robots.txt,2026-11-26T14:27:28+00:00,,0,robots.txt unreachable -> treated as disallow (ProxyError)
+4,https://shpp.rajasthan.gov.in/,2026-11-26T14:27:28+00:00,,0,skipped: disallowed by robots.txt (or robots unreachable)
+5,https://sppp.rajasthan.gov.in/robots.txt,2026-11-26T14:27:38+00:00,,0,robots.txt unreachable -> treated as disallow (ProxyError)
+6,https://sppp.rajasthan.gov.in/debarment_list_public.php,2026-11-26T14:27:38+00:00,,0,skipped: disallowed by robots.txt (or robots unreachable)
+7,https://sppp.rajasthan.gov.in/workordersearch.php,2026-11-26T14:27:38+00:00,,0,skipped: disallowed by robots.txt (or robots unreachable)
+8,https://sppp.rajasthan.gov.in/comparisonchartsearch.php,2026-11-26T14:27:38+00:00,,0,skipped: disallowed by robots.txt (or robots unreachable)
+9,https://jansoochna.rajasthan.gov.in/robots.txt,2026-11-26T14:27:48+00:00,,0,robots.txt unreachable -> treated as disallow (ProxyError)
+10,https://jansoochna.rajasthan.gov.in/,2026-11-26T14:27:48+00:00,,0,skipped: disallowed by robots.txt (or robots unreachable)

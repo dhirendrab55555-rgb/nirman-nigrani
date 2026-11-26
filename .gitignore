@@ -52,3 +52,6 @@ app/ios/.symlinks/
 .DS_Store
 *.log
 node_modules/
+
+# keep templates
+!**/.env.example

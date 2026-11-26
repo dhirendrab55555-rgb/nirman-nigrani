@@ -1,0 +1,6 @@
+# Minimal Supabase CLI config. Project ref and keys are NOT stored here.
+[functions.rti_draft]
+verify_jwt = true
+
+[functions.explain_flags]
+verify_jwt = true

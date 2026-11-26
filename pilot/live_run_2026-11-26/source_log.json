@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "url": "https://eproc.rajasthan.gov.in/robots.txt",
+    "fetched_at": "2026-11-26T14:27:17+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "robots.txt unreachable -> treated as disallow (SSLError)"
+  },
+  {
+    "id": 2,
+    "url": "https://eproc.rajasthan.gov.in/nicgep/app?page=FrontEndTendersByOrganisation&service=page",
+    "fetched_at": "2026-11-26T14:27:17+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "skipped: disallowed by robots.txt (or robots unreachable)"
+  },
+  {
+    "id": 3,
+    "url": "https://shpp.rajasthan.gov.in/robots.txt",
+    "fetched_at": "2026-11-26T14:27:28+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "robots.txt unreachable -> treated as disallow (ProxyError)"
+  },
+  {
+    "id": 4,
+    "url": "https://shpp.rajasthan.gov.in/",
+    "fetched_at": "2026-11-26T14:27:28+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "skipped: disallowed by robots.txt (or robots unreachable)"
+  },
+  {
+    "id": 5,
+    "url": "https://sppp.rajasthan.gov.in/robots.txt",
+    "fetched_at": "2026-11-26T14:27:38+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "robots.txt unreachable -> treated as disallow (ProxyError)"
+  },
+  {
+    "id": 6,
+    "url": "https://sppp.rajasthan.gov.in/debarment_list_public.php",
+    "fetched_at": "2026-11-26T14:27:38+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "skipped: disallowed by robots.txt (or robots unreachable)"
+  },
+  {
+    "id": 7,
+    "url": "https://sppp.rajasthan.gov.in/workordersearch.php",
+    "fetched_at": "2026-11-26T14:27:38+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "skipped: disallowed by robots.txt (or robots unreachable)"
+  },
+  {
+    "id": 8,
+    "url": "https://sppp.rajasthan.gov.in/comparisonchartsearch.php",
+    "fetched_at": "2026-11-26T14:27:38+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "skipped: disallowed by robots.txt (or robots unreachable)"
+  },
+  {
+    "id": 9,
+    "url": "https://jansoochna.rajasthan.gov.in/robots.txt",
+    "fetched_at": "2026-11-26T14:27:48+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "robots.txt unreachable -> treated as disallow (ProxyError)"
+  },
+  {
+    "id": 10,
+    "url": "https://jansoochna.rajasthan.gov.in/",
+    "fetched_at": "2026-11-26T14:27:48+00:00",
+    "http_status": null,
+    "records_found": 0,
+    "notes": "skipped: disallowed by robots.txt (or robots unreachable)"
+  }
+]
