@@ -1,0 +1,3 @@
+# Owner-maintained overrides: PWD division / circle text (UPPERCASE substring of the eProc organisation chain) -> district (LGD name).
+# Only add rows verified from an official PWD source. Rows are matched before the automatic district-name search.
+division_pattern,district

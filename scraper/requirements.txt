@@ -1,0 +1,8 @@
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+rapidfuzz>=3.6
+pdfplumber>=0.11
+pandas>=2.1
+pyarrow>=15.0
+# playwright>=1.44   # only for public pages that need JS (see docs/runbook.md)
