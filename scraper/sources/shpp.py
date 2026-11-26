@@ -3,8 +3,8 @@
 All new state tenders from 01-10-2026. The home page shows a public "Latest Bids" table
 (S.No, Title, Department, UBN, Location, Category, Publish Date, Submission End Date,
 Published At). Some pages need SSO login: those are detected and skipped.
-The site is an Angular-style app; if the table is rendered client-side the HTML fetch
-returns no rows and the run logs `needs_js` (use Playwright only for such public pages).
+If the table turns out to be rendered client-side, the HTML fetch returns no rows and the run
+logs `needs_js` (then use Playwright, on public pages only). Unverified live: host unreachable in the pilot.
 """
 from __future__ import annotations
 

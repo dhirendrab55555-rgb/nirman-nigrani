@@ -1,0 +1,42 @@
+name: Weekly data refresh
+
+# Rajasthan government portals refused connections from non-Indian cloud IPs during the
+# 2026-11-26 pilot. Run this on a runner with Indian egress: set the repository variable
+# SCRAPER_RUNNER to the label of a self-hosted runner in India (e.g. an owner PC or an
+# asia-south1 / ap-south-1 VM). Default 'ubuntu-latest' will most likely be blocked.
+on:
+  schedule:
+    - cron: "30 21 * * 6"   # Sunday 03:00 IST, off-peak
+  workflow_dispatch:
+    inputs:
+      district:
+        description: District to refresh
+        default: Kota
+
+jobs:
+  refresh:
+    runs-on: ${{ vars.SCRAPER_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    env:
+      HAS_SUPABASE: ${{ secrets.SUPABASE_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r scraper/requirements.txt
+      - name: Run pipeline
+        run: python -m scraper.pipeline --district "${{ github.event.inputs.district || 'Kota' }}" --out data_out/run
+      - name: Fail loudly when every source returned zero (spec 13 alert)
+        run: python -c "import json,sys; s=json.load(open('data_out/run/summary.json')); print(json.dumps(s,indent=2)); sys.exit(0 if s['works_total_parsed']>0 else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refresh-${{ github.run_id }}
+          path: data_out/run
+      - name: Load into Supabase (only when secrets are configured)
+        if: ${{ env.HAS_SUPABASE == 'true' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m scraper.load_supabase data_out/run

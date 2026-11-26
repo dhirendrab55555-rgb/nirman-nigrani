@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Scraper lint + tests (Python 3.11)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: scraper/requirements-dev.txt
+      - run: pip install -r scraper/requirements-dev.txt
+      - run: ruff check scraper backend
+      - run: pytest -q
+
+  edge-functions:
+    name: Edge functions check + tests (Deno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - working-directory: backend/supabase/functions
+        run: |
+          deno check rti_draft/index.ts explain_flags/index.ts
+          deno test --allow-env _shared/
+
+  flutter:
+    name: Flutter analyze, test, release APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - working-directory: app
+        run: flutter pub get
+      - working-directory: app
+        run: flutter analyze
+      - working-directory: app
+        run: flutter test
+      - name: Build release APK (split per ABI keeps each APK small for low-end phones)
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          BUNDLE_BASE_URL: ${{ vars.BUNDLE_BASE_URL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+        run: |
+          flutter build apk --release --split-per-abi \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=BUNDLE_BASE_URL="$BUNDLE_BASE_URL" \
+            --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL"
+          ls -la build/app/outputs/flutter-apk/
+      - name: Guard - no Gemini key or service-role key inside the APK
+        working-directory: app
+        run: |
+          for f in build/app/outputs/flutter-apk/*.apk; do
+            if unzip -p "$f" | strings | grep -E "AIza[0-9A-Za-z_-]{30,}|service_role" ; then
+              echo "Secret-looking string found in $f"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nirman-nigrani-apk-${{ github.sha }}
+          path: app/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error

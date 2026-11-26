@@ -1,0 +1,6 @@
+{
+  "title": "Rajasthan PWD Works (Nirman Nigrani)",
+  "id": "<kaggle-username>/rajasthan-pwd-works",
+  "licenses": [{"name": "other"}],
+  "description": "Weekly snapshot of public Rajasthan PWD tender / work-order data collected from public government portals. Every row carries its source_url. Flags are rule-based indicators, not proof of wrongdoing."
+}

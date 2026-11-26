@@ -1,7 +1,7 @@
 """Jan Soochna Portal -- https://jansoochna.rajasthan.gov.in/
 
 Suo-motu disclosures under RTI Sec 4(2). The PWD section may expose works per area.
-The portal is a JS application: most data tables are loaded by XHR after page load.
+The portal is believed to load its data tables client-side (unverified: unreachable during the pilot).
 This module therefore (1) probes the public landing page and logs whether data is in the
 server HTML, and (2) parses any table it is given (e.g. a public report page or an
 export the owner downloaded). It never logs in and never submits captcha-protected forms.

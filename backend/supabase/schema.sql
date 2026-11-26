@@ -163,7 +163,7 @@ create table if not exists refresh_meta (
 );
 
 -- ------------------------------------------------------------------ convenience views
-create or replace view contractor_stats as
+create or replace view contractor_stats with (security_invoker = on) as
 select c.id, c.display_name, c.class, c.debarred,
        count(w.id)                                                  as works_count,
        coalesce(sum(coalesce(w.awarded_value, w.estimated_value)),0) as total_value,
@@ -176,7 +176,7 @@ select c.id, c.display_name, c.class, c.debarred,
 from contractor c left join work w on w.contractor_id = c.id
 group by c.id;
 
-create or replace view place_counts as
+create or replace view place_counts with (security_invoker = on) as
 select p.id as place_id, count(w.id) as works,
        count(distinct f.work_id) as flagged,
        count(distinct f.work_id) filter (where f.code = 'DELAYED') as delayed
@@ -216,3 +216,21 @@ create policy report_read on citizen_report for select to anon, authenticated us
 drop policy if exists rti_owner on rti_draft_backup;
 create policy rti_owner on rti_draft_backup for all to authenticated
   using (owner_uid = auth.uid()) with check (owner_uid = auth.uid());
+
+-- ------------------------------------------------------------------ app-facing views (read by the Flutter app)
+create or replace view work_public with (security_invoker = on) as
+select w.*,
+       p.name_en  as place_name,
+       p.name_hi  as place_name_hi,
+       p.subdistrict_id,
+       coalesce(s.district_id, dv.district_id) as district_id,
+       dv.name    as division_name,
+       c.display_name as contractor_name
+from work w
+left join place p        on p.id = w.place_id
+left join subdistrict s  on s.id = p.subdistrict_id
+left join division dv    on dv.id = w.division_id
+left join contractor c   on c.id = w.contractor_id;
+
+create or replace view flag_public with (security_invoker = on) as
+select f.*, wp.district_id from flag f join work_public wp on wp.id = f.work_id;
