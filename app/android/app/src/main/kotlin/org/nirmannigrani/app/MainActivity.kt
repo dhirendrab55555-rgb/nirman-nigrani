@@ -1,4 +1,4 @@
-package `in`.nirmannigrani.nirman_nigrani
+package org.nirmannigrani.app
 
 import io.flutter.embedding.android.FlutterActivity
 
