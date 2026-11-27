@@ -53,6 +53,7 @@ class HomeScreen extends ConsumerWidget {
                 label: s.t('home.pick_district'),
                 value: st.district?.label(st.lang),
                 onTap: () async {
+                  ref.invalidate(districtsProvider);
                   final r = await _pick(context, ref, s.t('home.pick_district'), ref.read(districtsProvider.future));
                   if (r != null) await ref.read(settingsProvider.notifier).select(district: r, level: 0);
                 },
@@ -63,6 +64,7 @@ class HomeScreen extends ConsumerWidget {
                   value: st.tehsil?.label(st.lang),
                   onClear: st.tehsil == null ? null : () => ref.read(settingsProvider.notifier).select(level: 1),
                   onTap: () async {
+                    ref.invalidate(subdistrictsProvider(st.district!.id));
                     final r = await _pick(context, ref, s.t('home.pick_tehsil'), ref.read(subdistrictsProvider(st.district!.id).future));
                     if (r != null) await ref.read(settingsProvider.notifier).select(tehsil: r, level: 1);
                   },
@@ -193,7 +195,7 @@ class _RegionSheetState extends ConsumerState<_RegionSheet> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
-              autofocus: true,
+              autofocus: false,
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: s.t('home.search_hint'), labelText: widget.title),
               onChanged: (v) => setState(() => q = v.trim().toLowerCase()),
             ),
@@ -202,7 +204,7 @@ class _RegionSheetState extends ConsumerState<_RegionSheet> {
             child: FutureBuilder<List<Region>>(
               future: widget.items,
               builder: (ctx, snap) {
-                if (snap.hasError) return DataMessage(error: snap.error);
+                if (snap.hasError) return SingleChildScrollView(child: DataMessage(error: snap.error));
                 if (!snap.hasData) return const Center(child: CircularProgressIndicator());
                 final list = snap.data!
                     .where((r) => q.isEmpty || r.nameEn.toLowerCase().contains(q) || (r.nameHi ?? '').contains(q))
