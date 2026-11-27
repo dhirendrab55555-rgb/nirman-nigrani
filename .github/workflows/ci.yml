@@ -7,6 +7,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   python:
     name: Scraper lint + tests (Python 3.11)
@@ -81,3 +84,13 @@ jobs:
           name: nirman-nigrani-apk-${{ github.sha }}
           path: app/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
+      - name: Publish APKs to the public "latest" release (easy phone download)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Nirman Nigrani (latest build)
+          prerelease: true
+          make_latest: false
+          body: "Test build from ${{ github.sha }}. Phone ke liye app-arm64-v8a-release.apk download karein."
+          files: app/build/app/outputs/flutter-apk/*.apk
