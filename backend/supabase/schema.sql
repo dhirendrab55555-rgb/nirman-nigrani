@@ -234,3 +234,13 @@ left join contractor c   on c.id = w.contractor_id;
 
 create or replace view flag_public with (security_invoker = on) as
 select f.*, wp.district_id from flag f join work_public wp on wp.id = f.work_id;
+
+-- ------------------------------------------------------------------ explicit grants
+-- Newer Supabase projects do not auto-grant table privileges to anon/authenticated.
+-- Least privilege: RLS policies above decide rows; these grants decide verbs.
+revoke all on all tables in schema public from anon, authenticated;
+grant usage on schema public to anon, authenticated;
+grant select on district, subdistrict, place, division, contractor, work, flag, refresh_meta,
+  work_public, flag_public, contractor_stats, place_counts to anon, authenticated;
+grant select, insert on citizen_report to anon, authenticated;
+grant select, insert, update, delete on rti_draft_backup to authenticated;
