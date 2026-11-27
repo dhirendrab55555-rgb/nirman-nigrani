@@ -107,7 +107,7 @@ def next_page_url(html: str, page_url: str) -> str | None:
     return urljoin(page_url, a["href"]) if a and a.get("href") else None
 
 
-def fetch_pwd_tenders(sess: PoliteSession, *, district: str | None = "KOTA", max_pages: int = 30) -> list[Work]:
+def fetch_pwd_tenders(sess: PoliteSession, *, district: str | None = "KOTA", max_pages: int = 80) -> list[Work]:
     """Crawl the captcha-free 'Tenders by Organisation' path for PWD."""
     r = sess.get(ORG_PAGE, allow_captcha_page=True)  # page carries an (unused) search captcha; we only read the list
     orgs = parse_org_list(r.text, r.url)

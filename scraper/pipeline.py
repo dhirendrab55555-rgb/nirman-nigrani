@@ -17,16 +17,16 @@ from pathlib import Path
 from . import export
 from . import flags as flagmod
 from .match_contractor import ContractorRegistry
-from .match_place import district_for_chain, load_division_map, load_places, match_place
+from .match_place import district_for_chain, load_district_names, load_division_map, load_places, match_place
 from .polite_http import FetchBlocked, PoliteSession
 from .source_log import SourceLog
 from .sources import eproc, jansoochna, pwd_pdfs, shpp, sppp
 
 
 def run(district: str, out_dir: Path, places_csv: Path | None = None, contractor_pdfs: list[str] | None = None,
-        snapshots: dict[str, Path] | None = None, live: bool = True) -> dict:
+        snapshots: dict[str, Path] | None = None, live: bool = True, proxies: list[str] | None = None) -> dict:
     log = SourceLog()
-    sess = PoliteSession(log=log)
+    sess = PoliteSession(log=log, proxies=list(proxies or []))
     works, debarred, work_orders, charts, registered = [], [], [], [], []
     blocked: list[dict] = []
 
@@ -38,7 +38,7 @@ def run(district: str, out_dir: Path, places_csv: Path | None = None, contractor
             return []
 
     if live:
-        works += attempt("eproc", lambda: eproc.fetch_pwd_tenders(sess, district=district.upper()))
+        works += attempt("eproc", lambda: eproc.fetch_pwd_tenders(sess, district=None if district.upper() == "ALL" else district.upper()))
         works += attempt("shpp", lambda: shpp.fetch_latest(sess, district=district))
         debarred = attempt("sppp_debarred", lambda: sppp.fetch_debarred(sess))
         work_orders = attempt("sppp_work_orders", lambda: sppp.fetch_work_orders(sess))
@@ -61,7 +61,10 @@ def run(district: str, out_dir: Path, places_csv: Path | None = None, contractor
 
     # --- place + division matching
     places = load_places(places_csv) if places_csv and places_csv.exists() else []
-    districts = sorted({p.district for p in places if p.district}) or [district]
+    # Candidate districts: from the place list, else all 41 Rajasthan districts. Using only the
+    # target district made zone names like "ACE - KOTA" (which covers Bundi/Baran/Jhalawar too)
+    # assign every zone tender to Kota.
+    districts = sorted({p.district for p in places if p.district}) or load_district_names() or [district]
     div_map = load_division_map()
     for w in works:
         if not w.district:
@@ -96,8 +99,12 @@ def run(district: str, out_dir: Path, places_csv: Path | None = None, contractor
             w.extra_source_urls.append(ch["source_url"])
 
     # Kota-only filter for the pilot output
-    in_district = [w for w in works if (w.district or "").lower() == district.lower()
-                   or district.lower() in (w.org_chain or "").lower() or district.lower() in (w.title or "").lower()]
+    # district="ALL" keeps every work that resolved to a district.
+    if district.upper() == "ALL":
+        in_district = [w for w in works if w.district]
+    else:
+        in_district = [w for w in works if (w.district or "").lower() == district.lower()
+                       or (not w.district and district.lower() in (w.title or "").lower())]
 
     work_dicts = [w.to_dict() for w in in_district]
     contractors = [c.to_dict() for c in reg.all()]
@@ -136,10 +143,12 @@ def main() -> None:
     ap.add_argument("--contractor-pdf", action="append", default=[])
     ap.add_argument("--snapshot", action="append", default=[], help="name=path, e.g. shpp=shpp_home.md")
     ap.add_argument("--no-live", action="store_true")
+    ap.add_argument("--proxies-file", default=None, help="one proxy URL per line; used only for *.rajasthan.gov.in public GETs")
     a = ap.parse_args()
     snaps = dict(s.split("=", 1) for s in a.snapshot)
     s = run(a.district, Path(a.out), Path(a.places) if a.places else None, a.contractor_pdf,
-            {k: Path(v) for k, v in snaps.items()}, live=not a.no_live)
+            {k: Path(v) for k, v in snaps.items()}, live=not a.no_live,
+            proxies=[l.strip() for l in open(a.proxies_file) if l.strip() and not l.startswith('#')] if a.proxies_file else None)
     print(json.dumps(s, indent=2, ensure_ascii=False))
 
 

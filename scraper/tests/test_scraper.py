@@ -208,3 +208,29 @@ def test_min_interval_cannot_be_lowered():
 def test_captcha_detector():
     assert looks_like_captcha("Provide Captcha and click on Search")
     assert not looks_like_captcha("<table><tr><td>ok</td></tr></table>")
+
+
+def test_proxy_rotates_only_for_rajasthan_hosts(monkeypatch):
+    log = SourceLog()
+    s = PoliteSession(log=log, proxies=["http://p1:1", "http://p2:2"])
+    seen = []
+
+    class R:
+        status_code = 404
+        text = ""
+        url = ""
+
+    def req(method, url, **kw):
+        seen.append((url, kw.get("proxies"), kw.get("verify")))
+        if kw.get("proxies", {}).get("https") == "http://p1:1":
+            raise requests.ConnectionError("dead")
+        return R()
+
+    monkeypatch.setattr(s.session, "request", req)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    s.get("https://eproc.rajasthan.gov.in/x")
+    assert seen[0][1]["https"] == "http://p1:1" and seen[1][1]["https"] == "http://p2:2"
+    assert all(v is True for _, _, v in seen)
+    seen.clear()
+    s.get("https://example.org/y")
+    assert all(p is None for _, p, _ in seen)

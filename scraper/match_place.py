@@ -87,6 +87,13 @@ def load_division_map(path: Path = DATA_DIR / "division_district.csv") -> dict[s
     return m
 
 
+def load_district_names(path: Path = DATA_DIR / "rajasthan_districts.csv") -> list[str]:
+    if not path.exists():
+        return []
+    rows = [l for l in path.read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
+    return [r.split(",")[0].strip() for r in rows[1:] if r.strip()]
+
+
 def district_for_chain(chain: str | None, districts: list[str], division_map: dict[str, str] | None = None) -> tuple[str | None, float]:
     """Return (district, confidence). Exact table hit = 1.0; name found in chain = 0.9."""
     if not chain:

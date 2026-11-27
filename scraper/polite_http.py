@@ -68,6 +68,12 @@ class PoliteSession:
     _last_hit: dict = field(default_factory=dict)
     _robots: dict = field(default_factory=dict)
     session: requests.Session = field(default_factory=requests.Session)
+    # Optional HTTP(S)/SOCKS proxies, used ONLY for public GETs to hosts in proxy_hosts
+    # (Rajasthan govt portals refuse non-Indian IPs). TLS verification always stays on and
+    # no credentials or API keys are ever sent through a proxy.
+    proxies: list = field(default_factory=list)
+    proxy_hosts: tuple = (".rajasthan.gov.in",)
+    _proxy_idx: int = 0
 
     def __post_init__(self) -> None:
         if self.min_interval_s < MIN_INTERVAL_S:
@@ -84,15 +90,37 @@ class PoliteSession:
         self._last_hit[host] = time.monotonic()
 
     # ---- robots.txt -------------------------------------------------
+    def _use_proxy(self, host: str) -> bool:
+        return bool(self.proxies) and any(host.endswith(h) for h in self.proxy_hosts)
+
+    def _send(self, method, url, host, params=None, data=None):
+        """One polite request; with proxies, rotate to the next proxy on a network error."""
+        tries = len(self.proxies) if self._use_proxy(host) else 1
+        last_exc = None
+        for _ in range(max(1, tries)):
+            self._wait(host)
+            kw = {}
+            if self._use_proxy(host):
+                px = self.proxies[self._proxy_idx % len(self.proxies)]
+                kw["proxies"] = {"http": px, "https": px}
+            try:
+                return self.session.request(method, url, params=params, data=data,
+                                            timeout=self.timeout_s, verify=True, **kw)
+            except requests.RequestException as exc:
+                last_exc = exc
+                if self._use_proxy(host):
+                    self.log.add(url, None, 0, f"proxy failed, rotating: {type(exc).__name__}")
+                    self._proxy_idx += 1
+        raise last_exc
+
     def allowed(self, url: str) -> bool:
         p = urlparse(url)
         base = f"{p.scheme}://{p.netloc}"
         if base not in self._robots:
             rp = urllib.robotparser.RobotFileParser()
             robots_url = base + "/robots.txt"
-            self._wait(p.netloc)
             try:
-                r = self.session.get(robots_url, timeout=self.timeout_s)
+                r = self._send("GET", robots_url, p.netloc)
                 status = r.status_code
                 if 400 <= status < 500:
                     rp.parse([])  # no robots.txt -> everything allowed
@@ -119,13 +147,13 @@ class PoliteSession:
             self.log.add(url, None, 0, "skipped: disallowed by robots.txt (or robots unreachable)")
             raise FetchBlocked(url, "robots_disallow_or_unreachable")
         host = urlparse(url).netloc
-        self._wait(host)
         try:
-            r = self.session.request(method, url, params=params, data=data, timeout=self.timeout_s)
+            r = self._send(method, url, host, params=params, data=data)
         except requests.RequestException as exc:
             self.log.add(url, None, 0, f"unreachable_host: {type(exc).__name__}: {str(exc)[:160]}")
             raise FetchBlocked(url, "unreachable_host") from exc
         text = r.text or ""
+        self.log.add(r.url, r.status_code, 0, "fetched")
         if looks_like_login(text):
             self.log.add(r.url, r.status_code, 0, "skipped: login page (not scraped)")
             raise FetchBlocked(url, "login_required")
